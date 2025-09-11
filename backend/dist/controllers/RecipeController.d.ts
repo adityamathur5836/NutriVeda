@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
+import { AuthenticatedRequest } from '../middleware/auth';
 export declare class RecipeController {
     static getRecipes(req: AuthenticatedRequest, res: Response): Promise<void>;
     static getRecipeById(req: AuthenticatedRequest, res: Response): Promise<void>;

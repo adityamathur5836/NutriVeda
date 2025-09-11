@@ -1,8 +1,8 @@
 import express from 'express';
 import { body } from 'express-validator';
-import { validate } from '@/middleware/validation';
-import { asyncHandler } from '@/middleware/errorHandler';
-import { AuthController } from '@/controllers/AuthController';
+import { validate } from '../middleware/validation';
+import { asyncHandler } from '../middleware/errorHandler';
+import { AuthController } from '../controllers/AuthController';
 
 const router = express.Router();
 

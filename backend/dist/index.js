@@ -10,17 +10,17 @@ const morgan_1 = __importDefault(require("morgan"));
 const compression_1 = __importDefault(require("compression"));
 const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 const dotenv_1 = __importDefault(require("dotenv"));
-const errorHandler_1 = require("@/middleware/errorHandler");
-const notFound_1 = require("@/middleware/notFound");
-const auth_1 = __importDefault(require("@/routes/auth"));
-const patients_1 = __importDefault(require("@/routes/patients"));
-const foods_1 = __importDefault(require("@/routes/foods"));
-const recipes_1 = __importDefault(require("@/routes/recipes"));
-const dietCharts_1 = __importDefault(require("@/routes/dietCharts"));
-const reports_1 = __importDefault(require("@/routes/reports"));
+const errorHandler_1 = require("./middleware/errorHandler");
+const notFound_1 = require("./middleware/notFound");
+const auth_1 = __importDefault(require("./routes/auth"));
+const patients_1 = __importDefault(require("./routes/patients"));
+const foods_1 = __importDefault(require("./routes/foods"));
+const recipes_1 = __importDefault(require("./routes/recipes"));
+const dietCharts_1 = __importDefault(require("./routes/dietCharts"));
+const reports_1 = __importDefault(require("./routes/reports"));
 dotenv_1.default.config();
 const app = (0, express_1.default)();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 app.use((0, helmet_1.default)());
 const limiter = (0, express_rate_limit_1.default)({
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'),

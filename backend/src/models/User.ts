@@ -1,4 +1,4 @@
-import { query } from '@/utils/database';
+import { query } from '../utils/database';
 import { User, RegisterRequest } from '@/types';
 import bcrypt from 'bcryptjs';
 

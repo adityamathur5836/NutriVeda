@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientModel = void 0;
-const database_1 = require("@/utils/database");
+const database_1 = require("../utils/database");
 class PatientModel {
     static async findById(id) {
         const result = await (0, database_1.query)('SELECT * FROM patients WHERE id = $1', [id]);

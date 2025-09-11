@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FoodController = void 0;
-const Food_1 = require("@/models/Food");
-const errorHandler_1 = require("@/middleware/errorHandler");
+const Food_1 = require("../models/Food");
+const errorHandler_1 = require("../middleware/errorHandler");
 class FoodController {
     static async searchFoods(req, res) {
         const searchQuery = {

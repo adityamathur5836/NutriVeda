@@ -1,6 +1,6 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
-import { CustomError } from '@/middleware/errorHandler';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { CustomError } from '../middleware/errorHandler';
 
 export class ReportController {
   static async getReports(req: AuthenticatedRequest, res: Response): Promise<void> {

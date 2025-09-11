@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { UserModel } from '@/models/User';
-import { CustomError } from '@/middleware/errorHandler';
+import { UserModel } from '../models/User';
+import { CustomError } from '../middleware/errorHandler';
 import { LoginRequest, RegisterRequest, AuthResponse } from '@/types';
 
 export class AuthController {

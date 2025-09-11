@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
+import { AuthenticatedRequest } from '../middleware/auth';
 export declare class DietChartController {
     static getDietCharts(req: AuthenticatedRequest, res: Response): Promise<void>;
     static getDietChartById(req: AuthenticatedRequest, res: Response): Promise<void>;

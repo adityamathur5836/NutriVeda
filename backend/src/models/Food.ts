@@ -1,4 +1,4 @@
-import { query } from '@/utils/database';
+import { query } from '../utils/database';
 import { Food, FoodSearchQuery } from '@/types';
 
 export class FoodModel {

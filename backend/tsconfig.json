@@ -21,9 +21,9 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "moduleResolution": "node",
-    "baseUrl": "./",
+    "baseUrl": "src",
     "paths": {
-      "@/*": ["src/*"],
+      "@/*": ["*"],
       "@/controllers/*": ["src/controllers/*"],
       "@/middleware/*": ["src/middleware/*"],
       "@/models/*": ["src/models/*"],

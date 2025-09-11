@@ -83,7 +83,7 @@ A comprehensive full-stack web application that combines modern nutrition scienc
    JWT_EXPIRES_IN=7d
    
    # Server
-   PORT=5000
+   PORT=5001
    NODE_ENV=development
    
    # Frontend URL (for CORS)
@@ -101,7 +101,7 @@ A comprehensive full-stack web application that combines modern nutrition scienc
 
 6. **Access the application**
    - Frontend: http://localhost:3000
-   - Backend API: http://localhost:5000
+   - Backend API: http://localhost:5001
 
 ## 📁 Project Structure
 

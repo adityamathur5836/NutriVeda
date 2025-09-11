@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
+import { AuthenticatedRequest } from '../middleware/auth';
 export declare class PatientController {
     static getPatients(req: AuthenticatedRequest, res: Response): Promise<void>;
     static getPatientById(req: AuthenticatedRequest, res: Response): Promise<void>;

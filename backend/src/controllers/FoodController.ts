@@ -1,7 +1,7 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
-import { FoodModel } from '@/models/Food';
-import { CustomError } from '@/middleware/errorHandler';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { FoodModel } from '../models/Food';
+import { CustomError } from '../middleware/errorHandler';
 import { FoodSearchQuery } from '@/types';
 
 export class FoodController {

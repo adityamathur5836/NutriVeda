@@ -7,22 +7,22 @@ import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 
 // Import middleware
-import { errorHandler } from '@/middleware/errorHandler';
-import { notFound } from '@/middleware/notFound';
+import { errorHandler } from './middleware/errorHandler';
+import { notFound } from './middleware/notFound';
 
-// Import routes
-import authRoutes from '@/routes/auth';
-import patientRoutes from '@/routes/patients';
-import foodRoutes from '@/routes/foods';
-import recipeRoutes from '@/routes/recipes';
-import dietChartRoutes from '@/routes/dietCharts';
-import reportRoutes from '@/routes/reports';
+import authRoutes from './routes/auth';
+import patientRoutes from './routes/patients';
+import foodRoutes from './routes/foods';
+import recipeRoutes from './routes/recipes';
+import dietChartRoutes from './routes/dietCharts';
+import reportRoutes from './routes/reports';
+
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 // Security middleware
 app.use(helmet());

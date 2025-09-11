@@ -1,6 +1,6 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
-import { CustomError } from '@/middleware/errorHandler';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { CustomError } from '../middleware/errorHandler';
 
 export class RecipeController {
   static async getRecipes(req: AuthenticatedRequest, res: Response): Promise<void> {

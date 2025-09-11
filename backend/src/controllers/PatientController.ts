@@ -1,7 +1,7 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
-import { PatientModel } from '@/models/Patient';
-import { CustomError } from '@/middleware/errorHandler';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { PatientModel } from '../models/Patient';
+import { CustomError } from '../middleware/errorHandler';
 import { PatientCreateRequest } from '@/types';
 
 export class PatientController {

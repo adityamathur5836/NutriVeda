@@ -5,10 +5,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const express_validator_1 = require("express-validator");
-const validation_1 = require("@/middleware/validation");
-const auth_1 = require("@/middleware/auth");
-const errorHandler_1 = require("@/middleware/errorHandler");
-const FoodController_1 = require("@/controllers/FoodController");
+const validation_1 = require("../middleware/validation");
+const auth_1 = require("../middleware/auth");
+const errorHandler_1 = require("../middleware/errorHandler");
+const FoodController_1 = require("../controllers/FoodController");
 const router = express_1.default.Router();
 router.use(auth_1.authenticate);
 const searchValidation = [

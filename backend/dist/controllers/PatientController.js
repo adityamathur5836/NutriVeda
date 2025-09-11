@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientController = void 0;
-const Patient_1 = require("@/models/Patient");
-const errorHandler_1 = require("@/middleware/errorHandler");
+const Patient_1 = require("../models/Patient");
+const errorHandler_1 = require("../middleware/errorHandler");
 class PatientController {
     static async getPatients(req, res) {
         const doctorId = req.user.id;

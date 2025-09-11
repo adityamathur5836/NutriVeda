@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserModel = void 0;
-const database_1 = require("@/utils/database");
+const database_1 = require("../utils/database");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 class UserModel {
     static async findByEmail(email) {

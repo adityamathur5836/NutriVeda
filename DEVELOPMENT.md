@@ -24,7 +24,7 @@
 
 3. Access the application:
    - Frontend: http://localhost:3000
-   - Backend API: http://localhost:5000
+   - Backend API: http://localhost:5001
    - Demo login: doctor@nutriveda.com / doctor123!
 
 ## 📁 Project Structure
@@ -152,7 +152,7 @@ DB_NAME=nutriveda
 DB_USER=your_username
 DB_PASSWORD=your_password
 JWT_SECRET=your_secret_key
-PORT=5000
+PORT=5001
 NODE_ENV=production
 FRONTEND_URL=https://your-frontend-domain.com
 ```

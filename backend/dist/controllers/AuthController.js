@@ -5,8 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const User_1 = require("@/models/User");
-const errorHandler_1 = require("@/middleware/errorHandler");
+const User_1 = require("../models/User");
+const errorHandler_1 = require("../middleware/errorHandler");
 class AuthController {
     static async login(req, res) {
         const { email, password } = req.body;

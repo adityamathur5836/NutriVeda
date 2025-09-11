@@ -1,9 +1,9 @@
 import express from 'express';
 import { query, param } from 'express-validator';
-import { validate } from '@/middleware/validation';
-import { authenticate } from '@/middleware/auth';
-import { asyncHandler } from '@/middleware/errorHandler';
-import { FoodController } from '@/controllers/FoodController';
+import { validate } from '../middleware/validation';
+import { authenticate } from '../middleware/auth';
+import { asyncHandler } from '../middleware/errorHandler';
+import { FoodController } from '../controllers/FoodController';
 
 const router = express.Router();
 

@@ -1,6 +1,6 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '@/middleware/auth';
-import { CustomError } from '@/middleware/errorHandler';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { CustomError } from '../middleware/errorHandler';
 
 export class DietChartController {
   static async getDietCharts(req: AuthenticatedRequest, res: Response): Promise<void> {

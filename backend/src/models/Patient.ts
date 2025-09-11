@@ -1,4 +1,4 @@
-import { query } from '@/utils/database';
+import { query } from '../utils/database';
 import { Patient, PatientCreateRequest } from '@/types';
 
 export class PatientModel {
