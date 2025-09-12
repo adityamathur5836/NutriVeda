@@ -15,14 +15,13 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const router = useRouter();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
@@ -63,14 +62,23 @@ export default function LoginPage() {
     try {
       if (isLogin) {
         await login(formData.email, formData.password);
+        router.push('/dashboard');
       } else {
-        await register(formData.email, formData.password, formData.name);
+        setErrors({ submit: 'Registration is currently unavailable.' });
       }
-      router.push('/dashboard');
     } catch (error: any) {
-      setErrors({ 
-        submit: error.response?.data?.error?.message || 'An error occurred. Please try again.' 
-      });
+      console.error('Auth error:', error);
+      let errorMessage = 'An error occurred. Please try again.';
+
+      if (error.response?.data?.error?.message) {
+        errorMessage = error.response.data.error.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      } else if (error.code === 'NETWORK_ERROR') {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      }
+
+      setErrors({ submit: errorMessage });
     } finally {
       setIsLoading(false);
     }
@@ -185,7 +193,7 @@ export default function LoginPage() {
         </div>
 
         <div className="text-center text-sm text-gray-500">
-          <p>Demo credentials: doctor@nutriveda.com / doctor123!</p>
+          <p>Demo credentials: test@example.com / Test123!@#</p>
         </div>
       </div>
     </div>

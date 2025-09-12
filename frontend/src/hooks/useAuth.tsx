@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthResponse } from '@/types';
 import { apiClient } from '@/lib/api';
+import { apiRequest, NutriVedaError, logError } from '@/lib/errorHandler';
 
 interface AuthContextType {
   user: User | null;
@@ -46,7 +47,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (email: string, password: string): Promise<void> => {
     try {
-      const response: AuthResponse = await apiClient.login(email, password);
+      const response: AuthResponse = await apiRequest<AuthResponse>(
+        'http://localhost:5001/api/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        },
+        { component: 'useAuth', action: 'login' }
+      );
       
       if (response.success) {
         setUser(response.user);
@@ -56,17 +64,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
         localStorage.setItem('authToken', response.token);
         localStorage.setItem('user', JSON.stringify(response.user));
       } else {
-        throw new Error('Login failed');
+        throw new NutriVedaError('Login failed', 401, 'AUTHENTICATION_ERROR');
       }
     } catch (error) {
-      console.error('Login error:', error);
+      logError(error as Error, { component: 'useAuth', action: 'login', userId: email });
       throw error;
     }
   };
 
   const register = async (email: string, password: string, name: string): Promise<void> => {
     try {
-      const response: AuthResponse = await apiClient.register(email, password, name);
+      const response: AuthResponse = await apiRequest<AuthResponse>(
+        'http://localhost:5001/api/auth/register',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email, password, name })
+        },
+        { component: 'useAuth', action: 'register' }
+      );
       
       if (response.success) {
         setUser(response.user);

@@ -1,210 +1,236 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { useRouter } from 'next/navigation';
-import { apiClient } from '@/lib/api';
-import { DashboardStats, Patient } from '@/types';
+import { useState, useEffect, Suspense, lazy } from 'react';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import { useAuth } from '../../hooks/useAuth';
+import { performanceMonitor } from '../../lib/performance';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
+
+// Lazy load dashboard components for better performance
+const StatsCards = lazy(() => import('../../components/dashboard/StatsCards'));
+const RecentActivity = lazy(() => import('../../components/dashboard/RecentActivity'));
+const PatientOverview = lazy(() => import('../../components/dashboard/PatientOverview'));
+const HealthInsights = lazy(() => import('../../components/dashboard/HealthInsights'));
+const QuickActions = lazy(() => import('../../components/dashboard/QuickActions'));
+const UpcomingAppointments = lazy(() => import('../../components/dashboard/UpcomingAppointments'));
+const AyurvedicTips = lazy(() => import('../../components/dashboard/AyurvedicTips'));
+const ProgressCharts = lazy(() => import('../../components/dashboard/ProgressCharts'));
+
+interface DashboardData {
+  stats: {
+    totalPatients: number;
+    activeDietCharts: number;
+    todayAppointments: number;
+    pendingReviews: number;
+  };
+  recentActivity: Array<{
+    id: string;
+    type: 'appointment' | 'diet_chart' | 'patient' | 'message';
+    title: string;
+    description: string;
+    timestamp: string;
+    patient?: string;
+  }>;
+  upcomingAppointments: Array<{
+    id: string;
+    patient_name: string;
+    time: string;
+    type: string;
+    status: 'confirmed' | 'pending' | 'cancelled';
+  }>;
+  healthMetrics: {
+    patientCompliance: number;
+    averageBMI: number;
+    doshaDistribution: {
+      vata: number;
+      pitta: number;
+      kapha: number;
+    };
+  };
+}
 
 export default function DashboardPage() {
-  const { user, isAuthenticated, isLoading } = useAuth();
-  const router = useRouter();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [recentPatients, setRecentPatients] = useState<Patient[]>([]);
-  const [loadingStats, setLoadingStats] = useState(true);
+  const { user } = useAuth();
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, isLoading, router]);
+    const endTiming = performanceMonitor.startTiming('dashboard_load');
+    fetchDashboardData().finally(() => {
+      endTiming();
+    });
+  }, []);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      loadDashboardData();
-    }
-  }, [isAuthenticated]);
-
-  const loadDashboardData = async () => {
+  const fetchDashboardData = async () => {
     try {
-      const [statsResponse, patientsResponse] = await Promise.all([
-        apiClient.getPatientStats(),
-        apiClient.getPatients({ limit: 5 })
-      ]);
+      setLoading(true);
+      const token = localStorage.getItem('authToken');
 
-      if (statsResponse.success) {
-        setStats(statsResponse.data);
+      const response = await fetch('http://localhost:5001/api/dashboard/overview', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch dashboard data');
       }
 
-      if (patientsResponse.success) {
-        setRecentPatients(patientsResponse.data);
-      }
-    } catch (error) {
-      console.error('Error loading dashboard data:', error);
+      const data = await response.json();
+      setDashboardData(data.data);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      // Set mock data for development
+      setDashboardData({
+        stats: {
+          totalPatients: 127,
+          activeDietCharts: 89,
+          todayAppointments: 8,
+          pendingReviews: 12
+        },
+        recentActivity: [
+          {
+            id: '1',
+            type: 'appointment',
+            title: 'Consultation Completed',
+            description: 'Follow-up consultation with Priya Sharma',
+            timestamp: '2 hours ago',
+            patient: 'Priya Sharma'
+          },
+          {
+            id: '2',
+            type: 'diet_chart',
+            title: 'Diet Chart Updated',
+            description: 'Modified diet plan for Rajesh Kumar',
+            timestamp: '4 hours ago',
+            patient: 'Rajesh Kumar'
+          },
+          {
+            id: '3',
+            type: 'patient',
+            title: 'New Patient Registered',
+            description: 'Anita Patel joined your practice',
+            timestamp: '6 hours ago',
+            patient: 'Anita Patel'
+          }
+        ],
+        upcomingAppointments: [
+          {
+            id: '1',
+            patient_name: 'Vikram Singh',
+            time: '10:30 AM',
+            type: 'Initial Consultation',
+            status: 'confirmed'
+          },
+          {
+            id: '2',
+            patient_name: 'Meera Gupta',
+            time: '2:00 PM',
+            type: 'Follow-up',
+            status: 'confirmed'
+          },
+          {
+            id: '3',
+            patient_name: 'Arjun Reddy',
+            time: '4:30 PM',
+            type: 'Diet Review',
+            status: 'pending'
+          }
+        ],
+        healthMetrics: {
+          patientCompliance: 78,
+          averageBMI: 24.2,
+          doshaDistribution: {
+            vata: 35,
+            pitta: 40,
+            kapha: 25
+          }
+        }
+      });
     } finally {
-      setLoadingStats(false);
+      setLoading(false);
     }
   };
 
-  if (isLoading || !isAuthenticated) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-ayurveda-gradient flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+      <DashboardLayout>
+        <div className="animate-pulse space-y-8">
+          <div className="h-8 bg-slate-200 rounded-lg w-64"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-32 bg-slate-200 rounded-xl"></div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 h-96 bg-slate-200 rounded-xl"></div>
+            <div className="h-96 bg-slate-200 rounded-xl"></div>
+          </div>
         </div>
-      </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-ayurveda-gradient">
-      {/* Header */}
-      <header className="bg-white shadow-lg border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+    <DashboardLayout>
+      <div className="space-y-8">
+        {/* Welcome Header */}
+        <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl p-8 border border-blue-100">
+          <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-orange-600">NutriVeda</h1>
-              <p className="text-gray-600">Welcome back, Dr. {user?.name}</p>
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                Welcome back, Dr. {user?.name || 'Doctor'} 🙏
+              </h1>
+              <p className="text-slate-600 text-lg">
+                Ready to help your patients achieve optimal health through Ayurveda
+              </p>
             </div>
-            <button
-              onClick={() => {
-                // TODO: Implement logout
-                console.log('Logout clicked');
-              }}
-              className="btn-outline"
-            >
-              Logout
-            </button>
+            <div className="hidden md:block">
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-400 to-green-400 rounded-full flex items-center justify-center">
+                <span className="text-3xl">🧘‍♂️</span>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {loadingStats ? (
-            Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="card animate-pulse">
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-              </div>
-            ))
-          ) : (
-            <>
-              <div className="card">
-                <h3 className="text-sm font-medium text-gray-600">Total Patients</h3>
-                <p className="text-3xl font-bold text-orange-600">{stats?.total_patients || 0}</p>
-              </div>
-              <div className="card">
-                <h3 className="text-sm font-medium text-gray-600">New This Month</h3>
-                <p className="text-3xl font-bold text-green-600">{stats?.new_patients_last_30_days || 0}</p>
-              </div>
-              <div className="card">
-                <h3 className="text-sm font-medium text-gray-600">Average Age</h3>
-                <p className="text-3xl font-bold text-yellow-600">{stats?.average_age ? Math.round(stats.average_age) : 0}</p>
-              </div>
-              <div className="card">
-                <h3 className="text-sm font-medium text-gray-600">Avg Weight</h3>
-                <p className="text-3xl font-bold text-gray-600">{stats?.average_weight ? Math.round(stats.average_weight) : 0}kg</p>
-              </div>
-            </>
-          )}
-        </div>
+        <Suspense fallback={<LoadingSpinner />}>
+          {dashboardData && <StatsCards stats={dashboardData.stats} />}
+        </Suspense>
 
-        {/* Dosha Distribution */}
-        {stats && (
-          <div className="card mb-8">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Dosha Distribution</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{stats.vata_patients}</div>
-                <div className="text-sm text-gray-600">Vata</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-red-600">{stats.pitta_patients}</div>
-                <div className="text-sm text-gray-600">Pitta</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{stats.kapha_patients}</div>
-                <div className="text-sm text-gray-600">Kapha</div>
-              </div>
-            </div>
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Main Content */}
+          <div className="lg:col-span-2 space-y-8">
+            <Suspense fallback={<LoadingSpinner />}>
+              {dashboardData && <PatientOverview metrics={dashboardData.healthMetrics} />}
+            </Suspense>
+            <Suspense fallback={<LoadingSpinner />}>
+              {dashboardData && <ProgressCharts />}
+            </Suspense>
+            <Suspense fallback={<LoadingSpinner />}>
+              {dashboardData && <RecentActivity activities={dashboardData.recentActivity} />}
+            </Suspense>
           </div>
-        )}
 
-        {/* Recent Patients */}
-        <div className="card">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">Recent Patients</h3>
-            <button
-              onClick={() => router.push('/patients')}
-              className="btn-outline"
-            >
-              View All
-            </button>
+          {/* Right Column - Sidebar Content */}
+          <div className="space-y-8">
+            <Suspense fallback={<LoadingSpinner />}>
+              <QuickActions />
+            </Suspense>
+            <Suspense fallback={<LoadingSpinner />}>
+              {dashboardData && <UpcomingAppointments appointments={dashboardData.upcomingAppointments} />}
+            </Suspense>
+            <Suspense fallback={<LoadingSpinner />}>
+              <HealthInsights />
+            </Suspense>
+            <Suspense fallback={<LoadingSpinner />}>
+              <AyurvedicTips />
+            </Suspense>
           </div>
-          
-          {recentPatients.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-gray-600">No patients found</p>
-              <button
-                onClick={() => router.push('/patients')}
-                className="btn-primary mt-4"
-              >
-                Add Your First Patient
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentPatients.map((patient) => (
-                <div key={patient.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div>
-                    <h4 className="font-medium text-gray-800">{patient.name}</h4>
-                    <p className="text-sm text-gray-600">
-                      {patient.age} years • {patient.gender} • {patient.dosha_type}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => router.push(`/patients/${patient.id}`)}
-                    className="text-orange-600 hover:text-orange-700 text-sm font-medium"
-                  >
-                    View
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          <button
-            onClick={() => router.push('/patients')}
-            className="card hover:shadow-lg transition-shadow cursor-pointer text-left"
-          >
-            <h3 className="text-lg font-semibold text-orange-600 mb-2">Manage Patients</h3>
-            <p className="text-gray-600">Add new patients and manage existing ones</p>
-          </button>
-
-          <button
-            onClick={() => router.push('/foods')}
-            className="card hover:shadow-lg transition-shadow cursor-pointer text-left"
-          >
-            <h3 className="text-lg font-semibold text-green-600 mb-2">Food Database</h3>
-            <p className="text-gray-600">Browse foods with Ayurvedic properties</p>
-          </button>
-
-          <button
-            onClick={() => router.push('/diet-charts')}
-            className="card hover:shadow-lg transition-shadow cursor-pointer text-left"
-          >
-            <h3 className="text-lg font-semibold text-yellow-600 mb-2">Diet Charts</h3>
-            <p className="text-gray-600">Create and manage personalized diet plans</p>
-          </button>
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

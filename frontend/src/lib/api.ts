@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 const API_BASE_URL = 'http://localhost:5001/api';
 
@@ -32,13 +32,29 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
+        console.error('API Error:', error);
+
         if (error.response?.status === 401) {
           // Token expired or invalid
           localStorage.removeItem('authToken');
           localStorage.removeItem('user');
           window.location.href = '/login';
         }
-        return Promise.reject(error);
+
+        // Handle network errors
+        if (error.code === 'NETWORK_ERROR' || error.code === 'ERR_NETWORK') {
+          console.error('Network error - backend may be down');
+          throw new Error('Unable to connect to server. Please check your connection and try again.');
+        }
+
+        // Handle timeout errors
+        if (error.code === 'ECONNABORTED') {
+          throw new Error('Request timeout. Please try again.');
+        }
+
+        // Handle other errors
+        const message = error.response?.data?.message || error.message || 'An unexpected error occurred';
+        throw new Error(message);
       }
     );
   }
